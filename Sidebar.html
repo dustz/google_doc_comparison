@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <base target="_top">
+    <style>
+      body { font-family: Arial, sans-serif; padding: 10px; }
+      select, button { width: 100%; margin-top: 6px; }
+      .status {
+        margin-top: 10px;
+        padding: 8px;
+        border: 1px solid #ccc;
+        background: #f7f7f7;
+        white-space: pre-wrap;
+      }
+      .small { font-size: 11px; color: #666; }
+    </style>
+  </head>
+
+  <body>
+    <h3>Diff & Backup</h3>
+
+    <button onclick="doBackup()">Create/replace _bak_ backup</button>
+    <div class="small">Optional safety copy in same folder.</div>
+
+    <hr>
+
+    <div><strong>Select OLD version:</strong></div>
+    <select id="oldVersion">
+      <? for (var i = 0; i < revisions.length; i++) { ?>
+        <option value="<?= revisions[i].id ?>">
+          <?= revisions[i].modified ?> — <?= revisions[i].user ?>
+        </option>
+      <? } ?>
+    </select>
+
+    <div><strong>Select NEW version:</strong></div>
+    <select id="newVersion">
+      <? for (var i = 0; i < revisions.length; i++) { ?>
+        <option value="<?= revisions[i].id ?>">
+          <?= revisions[i].modified ?> — <?= revisions[i].user ?>
+        </option>
+      <? } ?>
+    </select>
+
+    <button onclick="runDiff()">Run inline diff</button>
+
+    <div id="status" class="status"></div>
+
+    <script>
+      function setStatusHtml(html) {
+        document.getElementById('status').innerHTML = html;
+      }
+
+      function setStatus(msg) {
+        document.getElementById('status').textContent = msg;
+      }
+
+      function doBackup() {
+        setStatus('Creating backup...');
+        google.script.run
+          .withSuccessHandler(function(r) {
+            setStatusHtml(
+              'Backup created: <a href="' + r.url + '" target="_blank">' +
+              r.name + '</a>'
+            );
+          })
+          .withFailureHandler(function(e) {
+            setStatus('Backup failed:\n' + e.message);
+          })
+          .createOrReplaceBackup();
+      }
+
+      function runDiff() {
+        var oldRev = document.getElementById('oldVersion').value;
+        var newRev = document.getElementById('newVersion').value;
+
+        if (!oldRev || !newRev) {
+          setStatus('Please select both OLD and NEW versions.');
+          return;
+        }
+
+        setStatus('Exporting versions and generating diff...');
+        google.script.run
+          .withSuccessHandler(function(r) {
+            setStatusHtml(
+              'Diff created: <a href="' + r.url + '" target="_blank">' +
+              r.name + '</a>'
+            );
+          })
+          .withFailureHandler(function(e) {
+            setStatus('Diff failed:\n' + e.message);
+          })
+          .prepareAndDiff(oldRev, newRev);
+      }
+    </script>
+  </body>
+</html>
+

@@ -59,3 +59,5 @@ Google Docs automatically stores document revisions as edits are made. This exte
 * Due to current Google Drive API limitations, version entries are displayed using timestamps only.
 * Custom version names are not currently available through the implemented API.
 * Comparison output focuses exclusively on textual content changes and excludes formatting, styling, and layout modifications.
+* The generated _bak_ and _diff_ files are **idempotence** for a document so the tool won't leave too many transient temp files on google drive. 
+
